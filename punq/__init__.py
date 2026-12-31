@@ -219,11 +219,18 @@ class _Registry:
             self.__registrations = parent.__registrations.child()
         self._localns: dict[str, Any] = {}
 
-    def _get_needs_for_ctor(self, cls: type[Any]) -> dict[str, Any]:
+    def _get_needs_for_ctor(self, builder: Any) -> dict[str, Any]:
+        # Classes are built through their constructor, while factory
+        # functions declare their dependencies as their own parameters.
+        target = builder.__init__ if isinstance(builder, type) else builder
         try:
-            return get_type_hints(cls.__init__, None, self._localns)
+            return get_type_hints(target, None, self._localns)
         except NameError as e:
             raise InvalidForwardReferenceError(str(e)) from e
+        except TypeError:
+            # Other callables (e.g. callable instances) have no type hints
+            # of their own; keep registering them without dependencies.
+            return {}
 
     def register_service_and_impl(
         self, service: Any, scope: Scope, impl: Any, resolve_args: dict[str, Any], cache: bool = True
