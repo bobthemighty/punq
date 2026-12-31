@@ -63,6 +63,33 @@ def test_can_register_with_a_custom_factory():
     expect(speaker.writer).to(equal("win"))
 
 
+def test_dependencies_are_injected_into_factory_functions():
+    container = Container()
+    container.register(MessageWriter, StdoutMessageWriter)
+
+    def make_speaker(writer: MessageWriter) -> HelloWorldSpeaker:
+        return HelloWorldSpeaker(writer)
+
+    container.register(MessageSpeaker, make_speaker)
+
+    speaker = container.resolve(MessageSpeaker)
+
+    expect(speaker).to(be_a(HelloWorldSpeaker))
+    expect(speaker.writer).to(be_a(StdoutMessageWriter))
+
+
+def test_missing_factory_function_dependencies_raise_exception():
+    container = Container()
+
+    def make_speaker(writer: MessageWriter) -> HelloWorldSpeaker:
+        return HelloWorldSpeaker(writer)
+
+    container.register(MessageSpeaker, make_speaker)
+
+    with pytest.raises(MissingDependencyError):
+        container.resolve(MessageSpeaker)
+
+
 def test_can_register_an_instance():
     container = Container()
     writer = TmpFileMessageWriter("my-file")
