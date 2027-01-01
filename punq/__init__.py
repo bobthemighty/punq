@@ -24,7 +24,7 @@ from collections import defaultdict
 from collections.abc import Callable
 from enum import Enum, unique
 from importlib.metadata import PackageNotFoundError, version
-from typing import Any, ForwardRef, Generic, TypeVar, get_origin, overload
+from typing import Any, ForwardRef, Generic, TypeVar, get_origin, Hashable, overload
 
 from typing_extensions import NamedTuple, Self, get_type_hints
 
@@ -130,12 +130,12 @@ class RegistrationScope:
 
     def __init__(self, parent: RegistrationScope | None = None) -> None:
         self.parent = parent
-        self.entries: defaultdict[Any, list[Any]] = defaultdict(list)
+        self.entries: defaultdict[Hashable, list[object]] = defaultdict(list)
 
     def child(self) -> Self:
         return type(self)(self)
 
-    def append(self, key: Any, value: Any) -> None:
+    def append(self, key: Hashable, value: object) -> None:
         self.entries[key].append(value)
 
     def __get(self, key: Any, result: list[Any]) -> list[Any]:
@@ -151,7 +151,7 @@ class RegistrationScope:
                     result.extend(self.entries[entry])
         return result
 
-    def get(self, key: Any) -> list[Any]:
+    def get(self, key: Hashable) -> list[object]:
         return self.__get(key, [])
 
 
