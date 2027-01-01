@@ -138,7 +138,7 @@ class RegistrationScope:
     def append(self, key: Hashable, value: object) -> None:
         self.entries[key].append(value)
 
-    def __get(self, key: Any, result: list[Any]) -> list[Any]:
+    def __get(self, key: Hashable, result: list[object]) -> list[object]:
         if self.parent:
             self.parent.__get(key, result)
         for elem in self.entries[key]:
